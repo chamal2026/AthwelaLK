@@ -20,7 +20,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.core.app_settings import app_settings
 from app.core.errors import register_error_handlers
 from app.db import init_model
-from app.routers import health, services
+from app.routers import departments, health, offices, services
 
 
 @asynccontextmanager
@@ -43,5 +43,5 @@ app.add_middleware(
 register_error_handlers(app)
 
 app.include_router(health.router)                     # /, /health, /health/db (no prefix)
-for module in (services,):
+for module in (services, departments, offices):
     app.include_router(module.router, prefix=app_settings.API_PREFIX)
