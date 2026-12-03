@@ -19,6 +19,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session, joinedload
 
 from app.core.app_settings import app_settings
+from app.core.errors import register_error_handlers
 from app.db import db_connection, init_model
 from app.i18n import Lang, localized
 from app.models.pg_models import Service, ServiceRequirement
@@ -41,6 +42,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+register_error_handlers(app)
 
 app.include_router(health.router)                     # /, /health, /health/db (no prefix)
 
