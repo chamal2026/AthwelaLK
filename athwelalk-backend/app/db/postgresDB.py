@@ -13,7 +13,7 @@ engine = create_engine(
     pool_size=50,             # connections kept open
     max_overflow=10,         # extra connections allowed during busy moments
     pool_recycle=1800,      # replace connections older than 30 minutes
-    pool_pre_ping=True,     # test a connection before using it (avoids "server closed connection")
+    pool_pre_ping=True,     # tests a connection before using it (avoids "server closed connection")
     connect_args={
         "keepalives": 1,
         "keepalives_idle": 60,
