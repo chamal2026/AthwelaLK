@@ -1,0 +1,38 @@
+
+<header class="site-header">
+  <div class="header-container">
+
+    <a routerLink="/" class="brand" (click)="closeMenu()">
+      <span class="brand-icon">A</span>
+      <div class="brand-text">
+        <span class="brand-name">AthwelaLK</span>
+        <p class="brand-tagline">Your guide to government services in Sri Lanka</p>
+      </div>
+    </a>
+
+    <button
+      class="menu-toggle"
+      type="button"
+      (click)="toggleMenu()"
+      [attr.aria-expanded]="isMenuOpen"
+      aria-label="Toggle navigation"
+    >
+      ☰
+    </button>
+
+    <nav class="navigation" [class.open]="isMenuOpen">
+      <a routerLink="/" routerLinkActive="active"
+         [routerLinkActiveOptions]="{ exact: true }"
+         (click)="closeMenu()">Home</a>
+
+      <a routerLink="/services" routerLinkActive="active"
+         (click)="closeMenu()">Services</a>
+
+      <a routerLink="/about" routerLinkActive="active"
+         (click)="closeMenu()">About</a>
+
+    </nav>
+      <a routerLink="/login" routerLinkActive="active"
+         (click)="closeMenu()"><button class="btn-login">Login</button></a>
+  </div>
+</header>
