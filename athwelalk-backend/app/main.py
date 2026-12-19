@@ -19,13 +19,20 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.app_settings import app_settings
 from app.core.errors import register_error_handlers
-from app.db import init_model
-from app.routers import ai, applications, auth, departments, health, offices, services
+from app.db import SessionLocal, init_model
+from app.models import ext_models  # noqa: F401  (registers the extra tables before init_model)
+from app.routers import (
+    admin_core, admin_kb, auth, chat, checklists, departments, documents, health, offices, public, qa,
+    services, voice,
+)
+from app.services.seed import seed_defaults
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    init_model()          # CREATE TABLES from pg_models.py
+    init_model()          # CREATE TABLES from pg_models.py and ext_models.py
+    with SessionLocal() as db:
+        seed_defaults(db)  # plans, feature switches, allowed websites, first admin
     yield
 
 
@@ -43,5 +50,6 @@ app.add_middleware(
 register_error_handlers(app)
 
 app.include_router(health.router)                     # /, /health, /health/db (no prefix)
-for module in (services, departments, offices, auth, applications, ai):
+for module in (services, departments, offices, auth, chat, checklists, documents, qa, public, voice,
+               admin_core, admin_kb):
     app.include_router(module.router, prefix=app_settings.API_PREFIX)

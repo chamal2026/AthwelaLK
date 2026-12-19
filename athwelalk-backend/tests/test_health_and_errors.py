@@ -53,28 +53,10 @@ def test_unexpected_error_is_hidden(db):
     assert r.json() == {"error": {"code": "server_error", "message": "Something went wrong on the server."}}
 
 
-def test_planned_routes_answer_501(client):
-    calls = [
-        ("post", "/api/v1/auth/register",
-         {"full_name": "A B", "email": "a@b.lk", "password": "password123"}),
-        ("post", "/api/v1/auth/login", {"email": "a@b.lk", "password": "x"}),
-        ("get", "/api/v1/auth/me", None),
-        ("post", "/api/v1/applications", {"service_id": 1}),
-        ("get", "/api/v1/applications", None),
-        ("get", "/api/v1/applications/1", None),
-        ("patch", "/api/v1/applications/1/items/2", {"status": "completed"}),
-        ("post", "/api/v1/ai/identify-service", {"query": "new passport"}),
-        ("post", "/api/v1/ai/chat", {"message": "hello"}),
-    ]
-    for method, url, body in calls:
-        r = getattr(client, method)(url, json=body) if body is not None else getattr(client, method)(url)
-        assert r.status_code == 501, url
-        assert r.json()["error"]["code"] == "not_implemented"
-
-
-def test_planned_request_is_still_validated(client):
+def test_register_is_validated(client):
     r = client.post("/api/v1/auth/register", json={"full_name": "A", "email": "bad", "password": "short"})
     assert r.status_code == 422
+    assert r.json()["error"]["code"] == "validation_error"
 
 
 def test_docs_list_the_versioned_paths(client):

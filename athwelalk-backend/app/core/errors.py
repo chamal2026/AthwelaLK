@@ -27,9 +27,11 @@ HTTP_ERROR_CODES = {
     403: "forbidden",
     404: "not_found",
     405: "method_not_allowed",
+    402: "payment_required",
     409: "conflict",
     413: "payload_too_large",
     422: "validation_error",
+    429: "too_many_requests",
     501: "not_implemented",
     503: "service_unavailable",
 }

@@ -1,0 +1,33 @@
+<section class="auth">
+  <form class="panel" (ngSubmit)="submit()" #f="ngForm">
+    <img src="images/logo-mark.png" alt="Athwela LK" class="auth-mark" width="64" height="64" />
+    <h1>Create your account</h1>
+    <p class="sub">Save your chats and checklists. It is free.</p>
+    @if (!features.on('registration')) {
+      <div class="alert info">New registrations are paused right now. Please check back later.</div>
+    }
+    @if (error()) {
+      <div class="alert error" role="alert">{{ error() }}</div>
+    }
+    <label class="field">Full name
+      <input name="name" [(ngModel)]="name" required maxlength="150" autocomplete="name" />
+    </label>
+    <label class="field">Email
+      <input name="email" type="email" [(ngModel)]="email" required autocomplete="email" />
+    </label>
+    <label class="field">Password <span class="hint">(at least 8 characters)</span>
+      <input name="password" type="password" [(ngModel)]="password" required minlength="8" maxlength="72" autocomplete="new-password" />
+    </label>
+    <label class="field">Preferred language
+      <select name="language" [(ngModel)]="language">
+        <option value="en">English</option>
+        <option value="si">සිංහල (Sinhala)</option>
+        <option value="ta">தமிழ் (Tamil)</option>
+      </select>
+    </label>
+    <button class="btn btn-primary btn-block btn-lg" [disabled]="f.invalid || busy() || !features.on('registration')">
+      {{ busy() ? 'Creating...' : 'Register' }}
+    </button>
+    <p class="alt">Already have an account? <a routerLink="/sign-in">Sign in</a></p>
+  </form>
+</section>
