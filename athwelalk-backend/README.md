@@ -70,3 +70,9 @@ def example(lang: str = "en", db: Session = Depends(db_connection)):
 | View | `v_application_progress` (completion % per application) |
 
 Privacy rule: no NIC numbers, document numbers or uploaded files are stored anywhere.
+
+## 5. Whole-project setup
+
+Authentication, chat, checklists, documents and the admin API were added on top of this database layer. For the
+full run instructions (backend, frontend, Ollama) see the main `README.md`, and `docs/PROJECT_NOTES.md` for the notes
+about sources, retrieval limits and credits. Copy `.env.example` to `.env`; the extra settings there are optional.

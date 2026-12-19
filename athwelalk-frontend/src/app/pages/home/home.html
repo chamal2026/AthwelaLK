@@ -1,0 +1,176 @@
+<!-- 1. LANDING -->
+<section class="hero" id="top">
+  <div class="slides" aria-hidden="false">
+    @for (s of slides; track s.photo; let i = $index) {
+      <div class="slide" [class.active]="i === current()">
+        <app-photo [name]="s.photo" [alt]="s.label" />
+      </div>
+    }
+    <div class="veil"></div>
+  </div>
+
+  <div class="container hero-inner">
+    <div class="hero-text">
+      <img src="images/logo-mark.png" alt="" class="hero-mark" width="72" height="72" />
+      <span class="eyebrow">Sri Lanka government services, simplified</span>
+      <h1>Know exactly which documents you need, <span>before you go.</span></h1>
+      <p class="lead">
+        Athwela LK helps you find the documents, forms and steps for government services, in plain language, and turns them
+        into a checklist you can follow.
+      </p>
+      <div class="cta">
+        <a routerLink="/chat" class="btn btn-primary btn-lg">Chat Athwela - AI</a>
+        <a routerLink="/" fragment="services" class="btn btn-ghost btn-lg">Our services</a>
+      </div>
+      <div class="dots" role="tablist" aria-label="Background pictures">
+        @for (s of slides; track s.photo; let i = $index) {
+          <button type="button" [class.on]="i === current()" (click)="go(i)" [attr.aria-label]="s.label"></button>
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. SERVICES WE PROVIDE -->
+<section class="block" id="services">
+  <div class="container">
+    <div class="head reveal">
+      <span class="eyebrow">Services we provide</span>
+      <h2>Everything you need for a smooth visit</h2>
+      <p class="muted">From the first question to the last tick on your checklist.</p>
+    </div>
+    <div class="cards">
+      @for (s of services; track s.title; let i = $index) {
+        <article class="card lift reveal" [style.transition-delay.ms]="i * 70">
+          <div class="icon" aria-hidden="true"><app-icon [name]="s.icon" [size]="26" [stroke]="1.5" /></div>
+          <h3>{{ s.title }}</h3>
+          <p class="muted">{{ s.text }}</p>
+        </article>
+      }
+    </div>
+    <div class="center reveal"><a routerLink="/chat" class="btn btn-primary">Chat Athwela - AI</a></div>
+  </div>
+</section>
+
+<!-- alternating picture and text -->
+<section class="block alt">
+  <div class="container split reveal from-left">
+    <div class="art"><app-photo name="documents-desk" alt="Application forms and documents on a desk" /></div>
+    <div>
+      <span class="eyebrow">Documents made clear</span>
+      <h2>Stop guessing what to bring</h2>
+      <p class="muted">
+        Ask about a passport, an identity card or a certificate. Athwela AI lists each document, tells you where to get it,
+        and gives you the official form to download.
+      </p>
+      <a routerLink="/chat" class="btn btn-primary">Chat Athwela - AI</a>
+    </div>
+  </div>
+  <div class="container split flip reveal from-right">
+    <div class="art"><app-photo name="checklist-planning" alt="Person preparing documents before a visit" /></div>
+    <div>
+      <span class="eyebrow">Your own checklist</span>
+      <h2>Tick it off, one step at a time</h2>
+      <p class="muted">
+        Press <b>Create Checklist</b> in the chat. Track what is done and what is left, and open the conversation again whenever
+        you want to ask more.
+      </p>
+      <a routerLink="/checklist" class="btn btn-ghost">See my checklists</a>
+    </div>
+  </div>
+</section>
+
+<!-- members counter -->
+<section class="stats" id="members">
+  <div class="container">
+    <h2 class="reveal">People are already using Athwela LK</h2>
+    <div class="numbers">
+      <div class="num">
+        <strong>{{ shown().members }}</strong>
+        <span>Members</span>
+      </div>
+      <div class="num">
+        <strong>{{ shown().conversations }}</strong>
+        <span>Conversations</span>
+      </div>
+      <div class="num">
+        <strong>{{ shown().checklists }}</strong>
+        <span>Checklists made</span>
+      </div>
+      <div class="num">
+        <strong>{{ shown().documents }}</strong>
+        <span>Documents available</span>
+      </div>
+    </div>
+    @if (!auth.isSignedIn()) {
+      <a routerLink="/register" class="btn btn-light btn-lg">Join them - it is free</a>
+    }
+  </div>
+</section>
+
+<!-- 3. ABOUT -->
+<section class="block" id="about">
+  <div class="container split reveal from-left">
+    <div>
+      <span class="eyebrow">About us</span>
+      <h2>Built to save you a second trip</h2>
+      <p class="muted">
+        Government work can be confusing: which paper, which office, which form? Athwela LK is a student-built project that
+        brings those answers together in one friendly place. It is not a government website, so always confirm important
+        details with the official office.
+      </p>
+      <ul class="ticks">
+        <li>Plain-language answers in English, Sinhala and Tamil</li>
+        <li>Official forms and documents in one place</li>
+        <li>Checklists that remember your progress</li>
+      </ul>
+    </div>
+    <div class="art"><app-photo name="about-colombo" alt="Colombo, Sri Lanka" /></div>
+  </div>
+</section>
+
+<!-- 4. CONTACT -->
+<section class="block alt" id="contact">
+  <div class="container narrow">
+    <div class="head reveal">
+      <span class="eyebrow">Contact</span>
+      <h2>We would love to hear from you</h2>
+      <p class="muted">Questions, ideas or problems? Send us a message.</p>
+    </div>
+    @if (features.on('contact')) {
+      <form class="card reveal" (ngSubmit)="send()" #f="ngForm">
+        @if (sent()) {
+          <div class="alert info">Thank you! Your message was sent. We will get back to you soon.</div>
+        }
+        @if (contactError()) {
+          <div class="alert error">{{ contactError() }}</div>
+        }
+        <div class="two">
+          <label class="field">Your name
+            <input name="name" [(ngModel)]="contact.name" required maxlength="100" autocomplete="name" />
+          </label>
+          <label class="field">Email
+            <input name="email" type="email" [(ngModel)]="contact.email" required maxlength="250" autocomplete="email" />
+          </label>
+        </div>
+        <label class="field">Message
+          <textarea name="message" [(ngModel)]="contact.message" required minlength="5" maxlength="2000" rows="4"></textarea>
+        </label>
+        <button class="btn btn-primary" [disabled]="f.invalid || sending()">
+          {{ sending() ? 'Sending...' : 'Send message' }}
+        </button>
+      </form>
+    } @else {
+      <div class="card center muted">The contact form is not available right now.</div>
+    }
+  </div>
+</section>
+
+<!-- final call to action -->
+<section class="band">
+  <div class="container reveal">
+    <h2>Ready to get started?</h2>
+    <p>Ask your first question. It only takes a minute.</p>
+    <a routerLink="/chat" class="btn btn-light btn-lg">Chat Athwela - AI</a>
+  </div>
+</section>

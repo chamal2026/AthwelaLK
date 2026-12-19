@@ -1,0 +1,166 @@
+<h2>Services and offices</h2>
+<p class="muted">The information the AI answers from. Each requirement can include a "how to obtain" note, and each form can have a "how to fill" guide.</p>
+<div class="tabs" role="tablist">
+  <button role="tab" [class.on]="tab() === 'services'" (click)="tab.set('services')">Services</button>
+  <button role="tab" [class.on]="tab() === 'departments'" (click)="tab.set('departments')">Departments</button>
+  <button role="tab" [class.on]="tab() === 'offices'" (click)="tab.set('offices')">Offices</button>
+</div>
+
+@if (tab() === 'departments') {
+  <div class="split">
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Department</th><th></th></tr></thead>
+        <tbody>
+          @for (d of depts(); track d.department_id) {
+            <tr><td><b>{{ d.department_name }}</b><br /><span class="muted small">{{ d.website }}</span></td>
+              <td class="mini"><button class="btn btn-ghost btn-sm" (click)="editDept(d)">Edit</button><button class="btn btn-danger btn-sm" (click)="removeDept(d)">Delete</button></td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <form class="panel" (ngSubmit)="saveDept()" #df="ngForm">
+      <h3>{{ dForm.department_id ? 'Edit department' : 'Add a department' }}</h3>
+      <label class="field">Name<input name="n" [(ngModel)]="dForm.department_name" required maxlength="150" /></label>
+      <label class="field">Website<input name="w" [(ngModel)]="dForm.website" maxlength="255" /></label>
+      <div class="grid2">
+        <label class="field">Phone<input name="p" [(ngModel)]="dForm.phone" maxlength="30" /></label>
+        <label class="field">Email<input name="e" [(ngModel)]="dForm.email" maxlength="150" /></label>
+      </div>
+      <button class="btn btn-primary" [disabled]="df.invalid">Save department</button>
+    </form>
+  </div>
+}
+
+@if (tab() === 'services') {
+  <div class="bar">
+    <input type="search" [(ngModel)]="q" (keyup.enter)="loadServices()" placeholder="Search services" aria-label="Search services" />
+    <button class="btn btn-ghost" (click)="loadServices()">Search</button>
+  </div>
+  <div class="split">
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Service</th><th>Department</th></tr></thead>
+        <tbody>
+          @for (s of svcs(); track s.service_id) {
+            <tr class="pick" [class.on]="detail()?.service_id === s.service_id" (click)="openService(s)">
+              <td><b>{{ s.service_name }}</b></td><td class="small">{{ s.department_name }}</td>
+            </tr>
+          } @empty { <tr><td colspan="2" class="empty">No services yet.</td></tr> }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="stack">
+      <form class="panel" (ngSubmit)="saveService()" #sf="ngForm">
+        <h3>{{ sEditing() ? 'Edit service' : 'Add a service' }}</h3>
+        <label class="field">Department
+          <select name="dep" [(ngModel)]="sForm.department_id" required>
+            <option [ngValue]="0" disabled>Choose...</option>
+            @for (d of depts(); track d.department_id) { <option [ngValue]="d.department_id">{{ d.department_name }}</option> }
+          </select>
+        </label>
+        <label class="field">Service name<input name="n" [(ngModel)]="sForm.service_name" required maxlength="150" /></label>
+        <label class="field">Description<textarea name="d" rows="2" [(ngModel)]="sForm.description"></textarea></label>
+        <div class="grid2">
+          <label class="field">Processing days<input name="pd" type="number" min="0" [(ngModel)]="sForm.processing_days" /></label>
+          <label class="field">Last verified<input name="lv" type="date" [(ngModel)]="sForm.last_verified_date" /></label>
+        </div>
+        <label class="field">Official page<input name="u" [(ngModel)]="sForm.official_source_url" maxlength="255" /></label>
+        <div class="mini">
+          <button class="btn btn-primary" [disabled]="sf.invalid || !sForm.department_id">Save service</button>
+          @if (sEditing()) { <button type="button" class="btn btn-ghost" (click)="sEditing.set(null); sForm = {department_id: 0, service_name: '', description: '', processing_days: null, official_source_url: '', last_verified_date: ''}">Cancel</button> }
+        </div>
+      </form>
+
+      @if (detail(); as d) {
+        <div class="panel">
+          <div class="bar">
+            <h3 class="grow">{{ d.service_name }}</h3>
+            <button class="btn btn-ghost btn-sm" (click)="editService(d)">Edit</button>
+            <button class="btn btn-danger btn-sm" (click)="removeService(d)">Delete</button>
+          </div>
+          <h3 class="sub">Documents to bring</h3>
+          @for (r of d.requirements; track r.service_requirement_id) {
+            <div class="chip-row">
+              <div><b>{{ r.title }}</b> <span class="tag">{{ r.scenario }}</span> @if (!r.is_mandatory) { <span class="tag warn">optional</span> }<p class="muted small">{{ r.how_to_obtain }}</p></div>
+              <button class="btn btn-danger btn-sm" (click)="removeReq(r)">Remove</button>
+            </div>
+          } @empty { <p class="muted">None yet.</p> }
+          <form (ngSubmit)="addReq()" #rf="ngForm" class="sub">
+            <div class="grid2">
+              <label class="field">Document<input name="t" [(ngModel)]="rForm.title" required maxlength="150" /></label>
+              <label class="field">Scenario <span class="hint">(e.g. general, renewal)</span><input name="s" [(ngModel)]="rForm.scenario" required pattern="[a-z][a-z0-9_]*" /></label>
+            </div>
+            <label class="field">Where to get it<textarea name="h" rows="2" [(ngModel)]="rForm.how_to_obtain"></textarea></label>
+            <label class="check"><input type="checkbox" name="m" [(ngModel)]="rForm.is_mandatory" /> Required</label>
+            <button class="btn btn-ghost btn-sm" [disabled]="rf.invalid">Add document</button>
+          </form>
+
+          <h3 class="sub">Forms</h3>
+          @for (f of d.forms; track f.form_id) {
+            <div class="chip-row">
+              <div><b>{{ f.form_name }}</b> @if (f.has_guide) { <span class="tag ok">guide</span> }<p class="muted small">{{ f.form_url }}</p></div>
+              <div class="mini"><button class="btn btn-ghost btn-sm" (click)="openGuide(f)">How to fill</button><button class="btn btn-danger btn-sm" (click)="removeForm(f)">Remove</button></div>
+            </div>
+          } @empty { <p class="muted">None yet.</p> }
+          <form (ngSubmit)="addForm()" #ff="ngForm" class="sub">
+            <div class="grid2">
+              <label class="field">Form name<input name="fn" [(ngModel)]="fForm.form_name" required /></label>
+              <label class="field">Form address (URL)<input name="fu" [(ngModel)]="fForm.form_url" required /></label>
+            </div>
+            <button class="btn btn-ghost btn-sm" [disabled]="ff.invalid">Add form</button>
+          </form>
+
+          @if (guideFor(); as f) {
+            <form class="panel sub" (ngSubmit)="saveGuide()" #gf="ngForm">
+              <h3>How to fill: {{ f.form_name }}</h3>
+              <label class="field">Title<input name="gt" [(ngModel)]="gForm.title" required /></label>
+              <label class="field">Steps <span class="hint">(one per line)</span><textarea name="gs" rows="5" [(ngModel)]="gForm.steps" required></textarea></label>
+              <label class="field">Tip<input name="gp" [(ngModel)]="gForm.tips" /></label>
+              <div class="mini"><button class="btn btn-primary btn-sm" [disabled]="gf.invalid">Save guide</button><button type="button" class="btn btn-ghost btn-sm" (click)="guideFor.set(null)">Cancel</button></div>
+            </form>
+          }
+        </div>
+      }
+    </div>
+  </div>
+}
+
+@if (tab() === 'offices') {
+  <div class="split">
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Office</th><th></th></tr></thead>
+        <tbody>
+          @for (o of offices(); track o.office_id) {
+            <tr><td><b>{{ o.office_name }}</b><br /><span class="muted small">{{ o.district }} · {{ o.address }}</span></td>
+              <td class="mini"><button class="btn btn-ghost btn-sm" (click)="editOffice(o)">Edit</button><button class="btn btn-danger btn-sm" (click)="removeOffice(o)">Delete</button></td></tr>
+          } @empty { <tr><td colspan="2" class="empty">No offices yet.</td></tr> }
+        </tbody>
+      </table>
+    </div>
+    <form class="panel" (ngSubmit)="saveOffice()" #of="ngForm">
+      <h3>{{ oEditing() ? 'Edit office' : 'Add an office' }} <span class="muted small">(head, regional or village level)</span></h3>
+      <label class="field">Department
+        <select name="dep" [(ngModel)]="oForm.department_id" required>
+          <option [ngValue]="0" disabled>Choose...</option>
+          @for (d of depts(); track d.department_id) { <option [ngValue]="d.department_id">{{ d.department_name }}</option> }
+        </select>
+      </label>
+      <label class="field">Office name<input name="n" [(ngModel)]="oForm.office_name" required maxlength="150" /></label>
+      <label class="field">Address<input name="a" [(ngModel)]="oForm.address" maxlength="255" /></label>
+      <div class="grid2">
+        <label class="field">District<input name="di" [(ngModel)]="oForm.district" maxlength="50" /></label>
+        <label class="field">Phone<input name="ph" [(ngModel)]="oForm.phone" maxlength="30" /></label>
+      </div>
+      <div class="grid3">
+        <label class="field">Latitude<input name="la" type="number" step="any" [(ngModel)]="oForm.latitude" /></label>
+        <label class="field">Longitude<input name="lo" type="number" step="any" [(ngModel)]="oForm.longitude" /></label>
+        <label class="field">Opening hours<input name="oh" [(ngModel)]="oForm.opening_hours" maxlength="100" /></label>
+      </div>
+      <label class="field">Service IDs offered here <span class="hint">(comma separated)</span><input name="sv" [(ngModel)]="oForm.service_ids_text" /></label>
+      <button class="btn btn-primary" [disabled]="of.invalid || !oForm.department_id">Save office</button>
+    </form>
+  </div>
+}

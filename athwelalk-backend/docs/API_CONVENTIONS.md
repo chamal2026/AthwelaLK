@@ -148,3 +148,24 @@ with `"status": "degraded"`) so a monitor can read it without knowing our error 
 3. If it is a new router file, add it to the `for module in (...)` line in `app/main.py`.
 4. Return `ListResponse[...]` for lists and raise `ApiError` for errors.
 5. Add a test in `tests/`, run `python -m pytest -q`, and update the table in section 8.
+
+---
+
+## Endpoint list (version 1.0)
+
+Auth: send `Authorization: Bearer <token>` (from `/auth/login` or `/auth/register`).
+Extra error codes: `402 credits_exhausted | data_limit_reached`, `429 daily_limit_reached | too_many_posts`,
+`403 feature_locked | account_blocked`.
+
+| Area | Endpoints |
+|---|---|
+| Account | `POST /auth/register`, `POST /auth/login`, `GET/PATCH /auth/me`, `POST /auth/change-password`, `GET /me/usage` |
+| Public | `GET /stats/public`, `GET /features`, `GET /qa`, `POST /qa`, `POST /contact` |
+| Information | `GET /services`, `/services/{id}`, `/services/{id}/checklist`, `/departments`, `/offices` |
+| Chat | `GET/POST /chat/conversations`, `GET/PATCH/DELETE /chat/conversations/{id}`, `POST /chat/messages` (starts a chat), `POST /chat/conversations/{id}/messages`, `POST /chat/conversations/{id}/checklist` |
+| Voice | `GET /voice/capabilities`, `POST /voice/transcribe` (optional server transcription) |
+| Checklists | `GET /checklists?status=todo\|done`, `GET/PATCH/DELETE /checklists/{id}`, `PATCH /checklists/{id}/items/{item}`, `POST /checklists/{id}/done`, `POST /checklists/{id}/reopen`, `GET /checklists/{id}/items/{item}/guide` |
+| Documents | `GET /documents`, `GET /documents/{id}/download` |
+| Admin (admin role only) | `/admin/dashboard`, `/admin/users` (+`/{id}`, `/{id}/conversations/{cid}`), `/admin/plans`, `/admin/features`, `/admin/sources`, `/admin/qa`, `/admin/messages`, `/admin/departments`, `/admin/services` (+requirements, forms, guides), `/admin/offices`, `/admin/documents` (+`upload`, `import-url`, `discover`, `refresh`) |
+
+Full details and try-it buttons: `http://127.0.0.1:8000/docs`.

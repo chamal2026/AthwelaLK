@@ -1,0 +1,178 @@
+<div class="shell" [class.open]="sidebarOpen()">
+  <!-- history sidebar -->
+  <aside class="side" aria-label="Chat history">
+    <div class="side-top">
+      <button class="btn btn-primary btn-block" type="button" (click)="newChat()"><app-icon name="plus" [size]="18" /> New chat</button>
+    </div>
+    <div class="side-title">Your chats</div>
+    <ul class="hist">
+      @for (c of history(); track c.conversation_id) {
+        <li [class.active]="c.conversation_id === current()?.conversation_id">
+          @if (renamingId() === c.conversation_id) {
+            <input class="rename" [(ngModel)]="renameText" (keyup.enter)="saveRename(c)" (blur)="saveRename(c)" maxlength="200" autofocus aria-label="Chat name" />
+          } @else {
+            <a [routerLink]="['/chat', c.conversation_id]" (click)="sidebarOpen.set(false)">
+              <span class="t">{{ c.title }}</span>
+              @if (c.checklist_id) {
+                <span class="tag ok">checklist</span>
+              }
+            </a>
+            <span class="acts">
+              @if (confirmDeleteId() === c.conversation_id) {
+                <button type="button" class="yes" (click)="doDelete(c, $event)" title="Confirm delete">Delete?</button>
+                <button type="button" (click)="confirmDeleteId.set(null)" title="Cancel" aria-label="Cancel"><app-icon name="close" [size]="16" /></button>
+              } @else {
+                <button type="button" (click)="startRename(c, $event)" title="Rename" aria-label="Rename chat"><app-icon name="edit" [size]="16" /></button>
+                <button type="button" (click)="askDelete(c, $event)" title="Delete" aria-label="Delete chat"><app-icon name="trash" [size]="16" /></button>
+              }
+            </span>
+          }
+        </li>
+      } @empty {
+        <li class="none muted">Your conversations will appear here.</li>
+      }
+    </ul>
+    @if (usage(); as u) {
+      <div class="usage">
+        <div class="row">
+          <span>Plan</span>
+          <button type="button" class="plan-btn" (click)="openPlans()" aria-haspopup="dialog" title="See the available plans">
+            {{ u.plan === 'None' ? 'View plans' : u.plan }} <app-icon name="star" [size]="14" />
+          </button>
+        </div>
+        @if (u.unlimited) {
+          <div class="row"><span>Credits</span><b>Unlimited</b></div>
+        } @else {
+          <div class="row"><span>Credits left</span><b>{{ u.credits_left }}</b></div>
+          <div class="progress"><i [style.width.%]="pct(u.credits_used, u.credits_limit)"></i></div>
+        }
+      </div>
+    }
+  </aside>
+  <div class="backdrop" (click)="sidebarOpen.set(false)"></div>
+
+  <!-- chat area -->
+  <section class="main">
+    <div class="topbar">
+      <button class="menu btn btn-ghost btn-sm" type="button" (click)="sidebarOpen.set(true)" aria-label="Open chat history"><app-icon name="menu" [size]="18" /> Chats</button>
+      <div class="ttl">{{ current()?.title ?? 'New chat' }}</div>
+      @if (features.on('checklists')) {
+        <button class="btn btn-ghost btn-sm" type="button" [disabled]="!current() || creatingChecklist()" (click)="createChecklist()">
+          @if (current()?.checklist_id) { <app-icon name="checklist" [size]="18" /> View checklist } @else { <app-icon name="checklist" [size]="18" /> {{ creatingChecklist() ? 'Creating...' : 'Create Checklist' }} }
+        </button>
+      }
+    </div>
+
+    <div class="scroll" #scroller>
+      <div class="thread">
+        @if (!messages().length && !loadingChat()) {
+          <div class="welcome">
+            <img src="images/logo-mark.png" alt="" class="badge-mark" width="76" height="76" />
+            <h1>How can I help you today?</h1>
+            <p class="muted">Ask about any government service. I will list the documents, forms and next steps.</p>
+          </div>
+        }
+        @if (loadingChat()) {
+          <p class="muted center">Loading chat...</p>
+        }
+        @for (m of messages(); track m.message_id) {
+          <div class="msg" [class.user]="m.role === 'user'">
+            @if (m.role === 'assistant') {
+              <img src="images/logo-mark.png" alt="" class="avatar" width="34" height="34" />
+            }
+            <div class="bubble">
+              <div class="text" [innerHTML]="format(m.content)"></div>
+              @if (m.sources.length) {
+                <div class="sources">
+                  @for (s of m.sources; track $index) {
+                    @if (href(s); as link) {
+                      <a [href]="link" target="_blank" rel="noopener" class="src" [class.dl]="isDownload(s)" (click)="download(s, $event)">
+                        @if (isDownload(s)) { <app-icon name="download" [size]="15" /> } @else { <app-icon name="link" [size]="15" /> } {{ s.title }} @if (s.size_bytes) { <small>({{ size(s.size_bytes) }})</small> }
+                      </a>
+                    }
+                  }
+                </div>
+              }
+            </div>
+          </div>
+        }
+        @if (sending()) {
+          <div class="msg">
+            <img src="images/logo-mark.png" alt="" class="avatar" width="34" height="34" />
+            <div class="bubble typing" aria-label="Athwela AI is typing"><i></i><i></i><i></i></div>
+          </div>
+        }
+        @if (error()) {
+          <div class="alert error" role="alert">
+            {{ error() }}
+            @if (errorCode() === 'feature_locked') { <br /><small>This feature has been switched off by the administrator.</small> }
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="composer-wrap">
+      <div class="composer-inner">
+        @if (suggestions().length && !sending()) {
+          <div class="chips">
+            @for (s of suggestions(); track s) {
+              <button type="button" class="chip" (click)="send(s)">{{ s }}</button>
+            }
+          </div>
+        }
+        <form class="composer" (ngSubmit)="send()">
+          <textarea #box name="draft" [(ngModel)]="draft" rows="1" maxlength="2000" (input)="autoGrow()" (keydown)="onKey($event)"
+            [placeholder]="listening() ? 'Listening... speak now' : 'Ask Athwela AI about a government service...'" aria-label="Your message"></textarea>
+          @if (voiceMode() !== 'none') {
+            <select class="vlang" [ngModel]="voiceLang()" (ngModelChange)="voiceLang.set($event)" name="vl" aria-label="Voice language" title="Voice language">
+              <option value="en">EN</option>
+              <option value="si">සිං</option>
+              <option value="ta">தமி</option>
+            </select>
+            <button type="button" class="icon-btn" [class.live]="listening() || recording()" (click)="toggleVoice()"
+              [attr.aria-label]="listening() || recording() ? 'Stop voice input' : 'Start voice input'" title="Speak your question">
+              @if (listening() || recording()) { <app-icon name="stop" [size]="18" /> } @else { <app-icon name="mic" [size]="18" /> }
+            </button>
+          }
+          <button type="submit" class="icon-btn send" [disabled]="!draft.trim() || sending()" aria-label="Send"><app-icon name="send" [size]="18" /></button>
+        </form>
+        <p class="note">Athwela AI can make mistakes. Please confirm important details with the official office.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+@if (plansOpen()) {
+  <div class="modal-back" (click)="plansOpen.set(false)">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="plans-title" (click)="$event.stopPropagation()">
+      <div class="modal-head">
+        <h2 id="plans-title">Choose a plan</h2>
+        <button type="button" class="x" (click)="plansOpen.set(false)" aria-label="Close"><app-icon name="close" [size]="18" /></button>
+      </div>
+      @if (usage()?.plan !== 'None') { <p class="muted small">You are on the <b>{{ usage()?.plan }}</b> plan.</p> }
+      <div class="plans">
+        @for (p of plans(); track p.name) {
+          <article class="plan" [class.mine]="p.name === usage()?.plan">
+            <h3>{{ p.name }}</h3>
+            <div class="price">{{ p.price_label }}</div>
+            @if (p.description) { <p class="muted small">{{ p.description }}</p> }
+            <ul>
+              <li><app-icon name="check" [size]="15" /> {{ p.monthly_credits }} credits each month</li>
+              <li><app-icon name="check" [size]="15" /> {{ p.daily_message_limit }} messages a day</li>
+              <li><app-icon name="check" [size]="15" /> {{ p.data_limit_mb }} MB of saved data</li>
+            </ul>
+            @if (p.name === usage()?.plan) { <span class="tag ok">Your plan</span> }
+          </article>
+        } @empty {
+          <p class="muted">Plans could not be loaded. Please try again.</p>
+        }
+      </div>
+      <div class="how">
+        <b>How to change your plan</b>
+        <p class="small">Online payment is not available yet. To move to another plan, send us a message from the Contact form on the
+          <a routerLink="/" fragment="contact" (click)="plansOpen.set(false)">home page</a>
+          with the plan name and your account email. An administrator will update your plan.</p>
+      </div>
+    </div>
+  </div>
+}
