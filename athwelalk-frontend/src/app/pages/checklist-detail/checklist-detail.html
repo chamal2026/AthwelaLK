@@ -1,0 +1,107 @@
+<div class="container page">
+  <a routerLink="/checklist" class="back"><app-icon name="arrow-left" [size]="16" /> All checklists</a>
+
+  @if (error()) {
+    <div class="alert error">{{ error() }}</div>
+  }
+
+  @if (cl(); as c) {
+    <header class="top card">
+      <div class="title">
+        @if (editing()) {
+          <input [(ngModel)]="titleDraft" (keyup.enter)="rename()" (blur)="rename()" maxlength="200" aria-label="Checklist name" autofocus />
+        } @else {
+          <h1>{{ c.title }}</h1>
+          <button class="link" type="button" (click)="titleDraft = c.title; editing.set(true)" aria-label="Rename checklist"><app-icon name="edit" [size]="16" /> Rename</button>
+        }
+        @if (c.status === 'done') {
+          <span class="tag ok">Done</span>
+        }
+      </div>
+      <div class="progress big"><i [style.width.%]="c.progress.percent"></i></div>
+      <p class="count"><b>{{ c.progress.done }}</b> done, <b>{{ c.progress.left }}</b> left <span class="muted">({{ c.progress.percent }}%)</span></p>
+      @if (c.summary) {
+        <p class="muted summary">{{ c.summary }}</p>
+      }
+      <div class="actions">
+        @if (c.conversation_id) {
+          <a [routerLink]="['/chat', c.conversation_id]" class="btn btn-primary"><app-icon name="chat" [size]="18" /> Ask More</a>
+        }
+        @if (c.status === 'todo') {
+          @if (complete()) {
+            <button class="btn btn-light done-btn" (click)="markDone()" [disabled]="busy()"><app-icon name="check-circle" [size]="18" /> Done</button>
+          }
+        } @else {
+          <button class="btn btn-ghost" (click)="reopen()"><app-icon name="undo" [size]="18" /> Move back to To do</button>
+        }
+        @if (confirmDelete()) {
+          <button class="btn btn-danger" (click)="remove()">Yes, delete it</button>
+          <button class="btn btn-ghost" (click)="confirmDelete.set(false)">Cancel</button>
+        } @else {
+          <button class="btn btn-danger" (click)="confirmDelete.set(true)"><app-icon name="trash" [size]="18" /> Delete</button>
+        }
+      </div>
+    </header>
+
+    <section class="group">
+      <h2>To do <span class="tag">{{ todo().length }}</span></h2>
+      @for (i of todo(); track i.item_id) {
+        <div class="row card">
+          <input type="checkbox" class="tick" [checked]="false" (change)="toggle(i, true)" [attr.aria-label]="'Mark done: ' + i.text" />
+          <div class="body">
+            <b>{{ i.text }}</b>
+            @if (i.where_to_get) {
+              <p class="where">{{ i.where_to_get }}</p>
+            }
+            <div class="links">
+              @if (link(i); as l) {
+                <a [href]="l" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">@if (i.download_url) { <app-icon name="download" [size]="16" /> Download } @else { <app-icon name="link" [size]="16" /> Open }</a>
+              }
+              @if (i.has_guide) {
+                <button class="btn btn-light btn-sm" (click)="showGuide(i)"><app-icon name="note" [size]="16" /> How to fill</button>
+              }
+            </div>
+          </div>
+        </div>
+      } @empty {
+        <p class="muted">Nothing left to do here.</p>
+      }
+    </section>
+
+    <section class="group">
+      <h2>Done <span class="tag ok">{{ done().length }}</span></h2>
+      @for (i of done(); track i.item_id) {
+        <div class="row card finished">
+          <input type="checkbox" class="tick" [checked]="true" (change)="toggle(i, false)" [attr.aria-label]="'Move back to to do: ' + i.text" />
+          <div class="body">
+            <b>{{ i.text }}</b>
+            <button class="link" type="button" (click)="toggle(i, false)">Move back to To do</button>
+          </div>
+        </div>
+      } @empty {
+        <p class="muted">Items you tick will move here.</p>
+      }
+    </section>
+  }
+</div>
+
+@if (guide() || guideLoading()) {
+  <div class="modal" (click)="guide.set(null)" role="dialog" aria-modal="true" aria-label="How to fill">
+    <div class="sheet" (click)="$event.stopPropagation()">
+      @if (guideLoading()) {
+        <p class="muted">Loading...</p>
+      } @else if (guide(); as g) {
+        <h3>How to fill: {{ g.title }}</h3>
+        <ol>
+          @for (s of g.steps; track $index) {
+            <li>{{ s }}</li>
+          }
+        </ol>
+        @if (g.note) {
+          <div class="alert info">{{ g.note }}</div>
+        }
+        <button class="btn btn-primary btn-block" (click)="guide.set(null)">Got it</button>
+      }
+    </div>
+  </div>
+}
