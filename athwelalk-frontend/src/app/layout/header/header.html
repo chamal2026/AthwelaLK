@@ -1,0 +1,33 @@
+<header [class.scrolled]="scrolled()">
+  <div class="container bar">
+    <a routerLink="/" class="brand" (click)="close()" aria-label="Athwela LK home">
+      <img src="images/logo-word.png" alt="Athwela LK" class="logo-img" width="150" height="30" />
+    </a>
+
+    <button class="burger" type="button" (click)="open.set(!open())" [attr.aria-expanded]="open()" aria-label="Menu">
+      <i></i><i></i><i></i>
+    </button>
+
+    <nav [class.open]="open()">
+      <ul>
+        <li><a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="close()">Home</a></li>
+        <li><a routerLink="/chat" routerLinkActive="active" (click)="close()">Chat with Athwela AI</a></li>
+        <li><a routerLink="/checklist" routerLinkActive="active" (click)="close()">Checklist</a></li>
+        <li><a routerLink="/qa" routerLinkActive="active" (click)="close()">Q&amp;A</a></li>
+        @if (auth.isAdmin()) {
+          <!-- the admin area is a separate screen and opens in its own tab -->
+          <li><a routerLink="/admin" target="_blank" rel="noopener" (click)="close()">Admin <app-icon name="external" [size]="14" /></a></li>
+        }
+      </ul>
+      <div class="account">
+        @if (auth.user(); as u) {
+          <span class="who" [title]="u.email">{{ u.full_name }}</span>
+          <button class="btn btn-ghost btn-sm" type="button" (click)="signOut()">Sign out</button>
+        } @else {
+          <a routerLink="/sign-in" class="btn btn-ghost btn-sm" (click)="close()">Sign In</a>
+          <a routerLink="/register" class="btn btn-primary btn-sm" (click)="close()">Register</a>
+        }
+      </div>
+    </nav>
+  </div>
+</header>
