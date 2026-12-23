@@ -1,0 +1,96 @@
+<h2>Users and usage</h2>
+<div class="bar">
+  <input type="search" [(ngModel)]="q" (keyup.enter)="load()" placeholder="Search name or email" aria-label="Search users" />
+  <button class="btn btn-ghost" (click)="load()">Search</button>
+  <span class="muted small grow">{{ total() }} users</span>
+</div>
+@if (error()) { <div class="alert error">{{ error() }}</div> }
+
+<div class="table-wrap">
+  <table class="data">
+    <thead><tr><th>Name</th><th>Plan</th><th>Credits (month)</th><th>Data</th><th>Chats</th><th>Last active</th><th>Status</th></tr></thead>
+    <tbody>
+      @for (u of rows(); track u.user_id) {
+        <tr class="clickable" (click)="open(u)" tabindex="0" (keyup.enter)="open(u)">
+          <td><b>{{ u.full_name }}</b><br /><span class="muted small">{{ u.email }}</span></td>
+          <td>{{ u.plan ?? '-' }}</td>
+          <td>{{ u.credits_used }} / {{ u.role === 'admin' ? '∞' : u.credits_limit }}</td>
+          <td>{{ mb(u.data_used_bytes) }} MB</td>
+          <td>{{ u.conversations }}</td>
+          <td>{{ u.last_active_at ? (u.last_active_at | date: 'short') : '-' }}</td>
+          <td>
+            @if (u.is_blocked) { <span class="tag bad">Blocked</span> }
+            @else if (u.role === 'admin') { <span class="tag">Admin</span> }
+            @else { <span class="tag ok">Active</span> }
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="7" class="empty">No users found.</td></tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+@if (sel(); as u) {
+  <div class="drawer-back" (click)="sel.set(null)"></div>
+  <aside class="drawer" aria-label="User details">
+    <div class="bar">
+      <h3 class="grow">{{ u.full_name }}</h3>
+      <button class="btn btn-ghost btn-sm" (click)="sel.set(null)">Close</button>
+    </div>
+    <p class="muted">{{ u.email }} · joined {{ u.created_at | date: 'mediumDate' }}</p>
+
+    <dl class="kv">
+      <dt>Plan</dt><dd>{{ u.plan ?? '-' }}</dd>
+      <dt>Credits this month</dt><dd>{{ u.credits_used }} / {{ u.role === 'admin' ? 'unlimited' : u.credits_limit }}</dd>
+      <dt>Messages today</dt><dd>{{ u.messages_today }} / {{ u.daily_limit }}</dd>
+      <dt>Data this month</dt><dd>{{ mb(u.data_used_bytes) }} MB / {{ mb(u.data_limit_bytes) }} MB</dd>
+      <dt>Checklists</dt><dd>{{ u.checklists }}</dd>
+    </dl>
+
+    <h3 class="sp">Plan and limits</h3>
+    <label class="field">Plan
+      <select [(ngModel)]="form.plan_id" name="plan">
+        @for (p of plans(); track p.plan_id) { <option [ngValue]="p.plan_id">{{ p.name }}</option> }
+      </select>
+    </label>
+    <div class="grid3">
+      <label class="field">Credits / month <span class="hint">(blank = plan)</span><input type="number" min="0" [(ngModel)]="form.credits" name="c" /></label>
+      <label class="field">Messages / day <span class="hint">(blank = plan)</span><input type="number" min="0" [(ngModel)]="form.daily" name="d" /></label>
+      <label class="field">Data MB / month <span class="hint">(blank = plan)</span><input type="number" min="0" [(ngModel)]="form.data" name="m" /></label>
+    </div>
+    <label class="field">Admin note<textarea [(ngModel)]="form.note" name="note" rows="2" maxlength="1000"></textarea></label>
+    <div class="mini">
+      <button class="btn btn-primary" (click)="save()">Save changes</button>
+      @if (u.is_blocked) {
+        <button class="btn btn-ghost" (click)="patch({ is_blocked: false }, 'User unblocked.')">Unblock</button>
+      } @else {
+        <button class="btn btn-danger" (click)="patch({ is_blocked: true }, 'User blocked.')">Block</button>
+      }
+      @if (u.role === 'citizen') {
+        <button class="btn btn-ghost" (click)="patch({ role: 'admin' }, 'Now an administrator.')">Make admin</button>
+      } @else {
+        <button class="btn btn-ghost" (click)="patch({ role: 'citizen' }, 'Now a normal user.')">Remove admin</button>
+      }
+    </div>
+
+    <h3 class="sp">Saved chats ({{ u.conversation_list.length }})</h3>
+    @for (c of u.conversation_list; track c.conversation_id) {
+      <button class="conv" (click)="readChat(c)">
+        <b>{{ c.title }}</b><span class="muted small">{{ c.messages }} messages · {{ c.updated_at | date: 'short' }}</span>
+      </button>
+    } @empty { <p class="muted">No chats yet.</p> }
+
+    @if (chat(); as c) {
+      <div class="panel readchat">
+        <h3>{{ c.title }}</h3>
+        @for (m of c.messages; track m.message_id) {
+          <p class="m" [class.u]="m.role === 'user'"><b>{{ m.role === 'user' ? 'User' : 'AI' }}:</b> {{ m.content }}</p>
+        }
+      </div>
+    }
+
+    <h3 class="sp danger-zone">Danger zone</h3>
+    <button class="btn btn-danger" (click)="remove()">{{ confirming() ? 'Click again to delete this user and all their data' : 'Delete user' }}</button>
+  </aside>
+}

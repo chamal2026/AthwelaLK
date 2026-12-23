@@ -1,0 +1,43 @@
+.clickable {
+  cursor: pointer;
+  transition: background 0.15s;
+  &:hover {
+    background: var(--c-mist);
+  }
+}
+.sp {
+  margin-top: 24px;
+}
+.conv {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  text-align: left;
+  background: var(--c-mist);
+  border: 1px solid var(--c-line);
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin-bottom: 8px;
+  font: inherit;
+  cursor: pointer;
+  &:hover {
+    border-color: var(--c-blue);
+  }
+}
+.readchat {
+  margin-top: 12px;
+  max-height: 320px;
+  overflow-y: auto;
+  .m {
+    margin: 0 0 10px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: 0.9rem;
+    &.u {
+      color: var(--c-navy);
+    }
+  }
+}
+.danger-zone {
+  color: var(--c-bad);
+}

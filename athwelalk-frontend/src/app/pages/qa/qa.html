@@ -1,0 +1,69 @@
+<div class="container page">
+  <h1 class="page-title">Questions &amp; answers</h1>
+  <p class="muted">Read what others asked, or post your own question. Our team answers as soon as possible.</p>
+
+  @if (!features.on('qa')) {
+    <div class="alert info">The Q&amp;A page is not available right now.</div>
+  } @else {
+    <div class="layout">
+      <section>
+        <div class="tools">
+          <input type="search" placeholder="Search questions..." [(ngModel)]="search" (keyup.enter)="load(true)" aria-label="Search questions" />
+          <select [(ngModel)]="filter" (change)="load(true)" aria-label="Filter">
+            <option value="">All questions</option>
+            <option value="true">Answered</option>
+            <option value="false">Waiting for an answer</option>
+          </select>
+          <button class="btn btn-ghost" type="button" (click)="load(true)">Search</button>
+        </div>
+
+        @if (error()) {
+          <div class="alert error">{{ error() }}</div>
+        }
+        @for (q of items(); track q.question_id) {
+          <article class="card q">
+            <div class="meta"><b>{{ q.author_name }}</b> <span class="muted">asked on {{ q.created_at | date: 'mediumDate' }}</span></div>
+            <h3>{{ q.question }}</h3>
+            @if (q.answer) {
+              <div class="a"><span class="tag ok">Answer</span><p>{{ q.answer }}</p></div>
+            } @else {
+              <span class="tag warn">Waiting for an answer</span>
+            }
+          </article>
+        } @empty {
+          @if (!loading()) {
+            <div class="card muted center">No questions found yet. Be the first to ask!</div>
+          }
+        }
+        @if (items().length < total()) {
+          <div class="more"><button class="btn btn-ghost" (click)="load()" [disabled]="loading()">Show more</button></div>
+        }
+        @if (loading()) {
+          <p class="muted center">Loading...</p>
+        }
+      </section>
+
+      <aside>
+        <form class="card ask" (ngSubmit)="post()" #f="ngForm">
+          <h3>Ask a question</h3>
+          @if (formError()) {
+            <div class="alert error">{{ formError() }}</div>
+          }
+          @if (!auth.isSignedIn()) {
+            <label class="field">Your name
+              <input name="name" [(ngModel)]="name" required maxlength="100" />
+            </label>
+          }
+          <label class="field">Your question
+            <textarea name="text" [(ngModel)]="text" required minlength="10" maxlength="1000" rows="5"
+              placeholder="For example: How long does it take to renew a passport?"></textarea>
+          </label>
+          <button class="btn btn-primary btn-block" [disabled]="f.invalid || posting()">
+            {{ posting() ? 'Posting...' : 'Post question' }}
+          </button>
+          <p class="muted small">Want an instant answer? <a routerLink="/chat">Ask Athwela AI</a>.</p>
+        </form>
+      </aside>
+    </div>
+  }
+</div>
