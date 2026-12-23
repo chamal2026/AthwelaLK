@@ -1,0 +1,37 @@
+/* Shared look for the Sign In and Register pages */
+.auth {
+  min-height: calc(100vh - var(--header-h) - 120px);
+  display: grid;
+  place-items: center;
+  padding: 40px 16px 60px;
+  background: radial-gradient(900px 420px at 80% -10%, rgba(251, 98, 4, 0.12), transparent), radial-gradient(700px 360px at 0% 100%, rgba(3, 36, 88, 0.07), transparent), transparent;
+}
+.auth-mark {
+  height: 64px;
+  width: auto;
+  margin: 0 auto 10px;
+}
+.panel {
+  width: 100%;
+  max-width: 440px;
+  background: #fff;
+  border: 1px solid var(--c-line);
+  border-radius: 22px;
+  box-shadow: var(--shadow-lift);
+  padding: 34px 30px;
+  animation: slideUp 0.5s var(--ease) both;
+  h1 {
+    font-size: 1.7rem;
+    margin-bottom: 4px;
+  }
+  .sub {
+    color: var(--c-muted);
+    margin-bottom: 22px;
+  }
+  .alt {
+    text-align: center;
+    margin: 18px 0 0;
+    font-size: 0.93rem;
+    color: var(--c-muted);
+  }
+}
