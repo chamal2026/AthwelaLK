@@ -1,8 +1,4 @@
-"""Public service catalogue: search services, read one service, get its checklist.
-
-No sign-in is needed for these (FR: guests can browse). Text comes back in the language
-asked for with ?lang=en|si|ta; a missing translation falls back to English (app/i18n.py).
-"""
+"""Public service catalogue: search services, read one service, get its checklist."""
 from fastapi import APIRouter, Depends, Path, Query
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, joinedload, selectinload

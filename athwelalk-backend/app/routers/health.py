@@ -1,4 +1,4 @@
-"""Health checks (SCRUM-41). These are outside /api/v1 so a monitor can always reach them."""
+"""Health checks (SCRUM-41), outside /api/v1."""
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
