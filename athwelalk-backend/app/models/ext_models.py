@@ -1,8 +1,4 @@
-"""Tables added for the chat, checklist, document, plan and admin features.
-
-They use the same Base as pg_models.py, so init_model() creates them next to Kasun's tables.
-Kasun's tables are not changed: anything extra about a user lives in user_profiles.
-"""
+"""Tables added for the chat, checklist, document, plan and admin features."""
 from sqlalchemy import (
     JSON, BigInteger, Boolean, CheckConstraint, Column, Date, DateTime, ForeignKey, Index, Integer,
     String, Text, func,
