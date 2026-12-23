@@ -1,0 +1,23 @@
+<section class="auth">
+  <form class="panel" (ngSubmit)="submit()" #f="ngForm">
+    <img src="images/logo-mark.png" alt="Athwela LK" class="auth-mark" width="64" height="64" />
+    <h1>Welcome back</h1>
+    <p class="sub">Sign in to continue with Athwela AI.</p>
+    @if (expired) {
+      <div class="alert info">Your session ended. Please sign in again.</div>
+    }
+    @if (error()) {
+      <div class="alert error" role="alert">{{ error() }}</div>
+    }
+    <label class="field">Email
+      <input name="email" type="email" [(ngModel)]="email" required autocomplete="email" />
+    </label>
+    <label class="field">Password
+      <input name="password" type="password" [(ngModel)]="password" required autocomplete="current-password" />
+    </label>
+    <button class="btn btn-primary btn-block btn-lg" [disabled]="f.invalid || busy()">
+      {{ busy() ? 'Signing in...' : 'Sign In' }}
+    </button>
+    <p class="alt">New here? <a routerLink="/register">Create an account</a></p>
+  </form>
+</section>
