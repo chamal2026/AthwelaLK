@@ -1,11 +1,4 @@
-"""Start the AthwelaLK API with uvicorn.
-
-    python run.py
-
-On startup the API connects to PostgreSQL (settings from .env) and creates every
-missing table defined in app/models/pg_models.py.
-Stop the server with Ctrl+C.
-"""
+"""Start the AthwelaLK API with uvicorn."""
 import uvicorn
 
 if __name__ == "__main__":
