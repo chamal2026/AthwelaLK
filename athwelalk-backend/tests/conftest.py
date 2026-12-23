@@ -1,11 +1,4 @@
-"""Test setup.
-
-The tests use the same PostgreSQL database as the app (your .env), because the schema uses
-PostgreSQL-only features. Every tests runs inside one transaction that is rolled back at the
-end, so the tests never leave rows behind in your dev database.
-
-Run from the backend folder:   python -m pytest -q
-"""
+"""Test setup."""
 from datetime import date
 
 import pytest
@@ -93,3 +86,67 @@ def sample(db):
     db.flush()
 
     return {"department": dept, "service": service, "other": other, "office": office, "no_map": no_map}
+
+
+# ---- helpers for the feature tests -------------------------------------------------------
+
+from app.models.ext_models import FeatureFlag, Plan, SourceDomain  # noqa: E402
+from app.services import llm, rag, translate  # noqa: E402
+from app.services.seed import seed_defaults  # noqa: E402
+
+
+@pytest.fixture()
+def seeded(db):
+    """Plans, feature switches, allowed websites and the admin user (inside the test transaction)."""
+    seed_defaults(db)
+    rag.invalidate()
+    yield
+    rag.invalidate()
+
+
+@pytest.fixture()
+def no_llm(monkeypatch):
+    """Pretend Ollama is switched off: the chat uses its built-in writer."""
+    def down(*a, **k):
+        raise llm.LLMUnavailable("off")
+    monkeypatch.setattr(llm, "chat", down)
+    monkeypatch.setattr(llm, "is_available", lambda force=False: False)
+    monkeypatch.setattr(translate, "translate", lambda text, source, target: None)
+
+
+def register(client, email="citizen@example.lk", name="Test Citizen"):
+    r = client.post("/api/v1/auth/register", json={"full_name": name, "email": email, "password": "password123"})
+    assert r.status_code == 201, r.text
+    return {"Authorization": "Bearer " + r.json()["access_token"]}
+
+
+def admin_headers(client):
+    r = client.post("/api/v1/auth/login", json={"email": "admin@athwelalk.lk", "password": "ChangeMe123!"})
+    assert r.status_code == 200, r.text
+    return {"Authorization": "Bearer " + r.json()["access_token"]}
+
+
+@pytest.fixture()
+def quokka(db):
+    """A service with a word nobody else uses, so searches in the tests always find exactly this one."""
+    from app.models.ext_models import FormGuide
+    dept = Department(department_name="ZZ Quokka Department")
+    db.add(dept)
+    db.flush()
+    svc = Service(department_id=dept.department_id, service_name="ZZ Quokka Permit",
+                  description="Permit for quokka owners", official_source_url="https://gov.lk")
+    db.add(svc)
+    db.flush()
+    r1 = Requirement(title="ZZ Quokka certificate", description="Proof of quokka", how_to_obtain="Quokka office")
+    r2 = Requirement(title="ZZ Quokka photo")
+    db.add_all([r1, r2])
+    db.flush()
+    db.add_all([ServiceRequirement(service_id=svc.service_id, requirement_id=r1.requirement_id, scenario="general"),
+                ServiceRequirement(service_id=svc.service_id, requirement_id=r2.requirement_id, scenario="general")])
+    form = Form(service_id=svc.service_id, form_name="ZZ Quokka form", form_url="https://gov.lk/quokka.pdf")
+    db.add(form)
+    db.flush()
+    db.add(FormGuide(form_id=form.form_id, title="Fill the quokka form", steps="Write your name\nSign at the counter"))
+    db.flush()
+    rag.invalidate()
+    return svc
