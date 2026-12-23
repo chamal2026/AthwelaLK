@@ -1,3 +1,4 @@
+// Admin: dashboard numbers
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';

@@ -1,3 +1,4 @@
+// Admin routes
 import { Routes } from '@angular/router';
 import { AdminShell } from './admin-shell';
 

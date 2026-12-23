@@ -14,7 +14,7 @@ from app.schemas.qa import ContactCreate, QuestionCreate, QuestionOut
 
 router = APIRouter(tags=["Q&A and contact"])
 
-_recent: dict[str, list[float]] = {}          # tiny spam brake: 5 posts per hour per address
+_recent: dict[str, list[float]] = {}          # spam limit: 5 posts per hour
 
 
 def _spam_check(key: str) -> None:

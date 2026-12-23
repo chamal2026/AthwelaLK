@@ -1,9 +1,9 @@
+// Admin layout with its own top bar
 import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
 import { Icon } from '../../shared/icon';
 
-/** The administrator area: its own top bar (logo + admin tabs), separate from the public site. */
 @Component({
   selector: 'app-admin-shell',
   imports: [RouterOutlet, RouterLink, RouterLinkActive, Icon],
