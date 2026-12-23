@@ -1,16 +1,4 @@
-"""One error format for the whole API (see docs/API_CONVENTIONS.md).
-
-Every error the API sends looks like this:
-
-    {"error": {"code": "service_not_found", "message": "Service 5 was not found."}}
-
-`code` is a short machine-readable word the Angular app can switch on.
-`message` is plain English for people. Validation errors also carry `details`.
-
-In an endpoint, raise ApiError (or one of the helpers below) instead of HTTPException:
-
-    raise not_found("service_not_found", f"Service {service_id} was not found.")
-"""
+"""One error format for the whole API (see docs/API_CONVENTIONS.md)."""
 import logging
 
 from fastapi import FastAPI, Request
@@ -27,9 +15,11 @@ HTTP_ERROR_CODES = {
     403: "forbidden",
     404: "not_found",
     405: "method_not_allowed",
+    402: "payment_required",
     409: "conflict",
     413: "payload_too_large",
     422: "validation_error",
+    429: "too_many_requests",
     501: "not_implemented",
     503: "service_unavailable",
 }
