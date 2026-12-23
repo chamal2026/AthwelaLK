@@ -1,0 +1,2 @@
+# Optional: server-side speech to text (the browser's own voice input needs nothing extra).
+faster-whisper
